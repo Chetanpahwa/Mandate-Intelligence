@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ES Mandate Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#edeae3;--surface:#f7f5f1;--card:#ffffff;--ink:#0f1923;--ink-2:#374151;--ink-3:#8a8480;--rule:#ddd9d2;--rule-light:#eeebe5;--header:#0b1622;--copper:#b8793a;--copper-lt:#f0e6d3;--copper-mid:#d4a060;--green:#14532d;--green-lt:#dcfce7;--green-mid:#16a34a;--amber:#78350f;--amber-lt:#fef3c7;--amber-mid:#d97706;--red:#7f1d1d;--red-lt:#fee2e2;--red-mid:#dc2626;--blue:#1e3a5f;--blue-lt:#dbeafe;--blue-mid:#3b82f6;--chart-1:#2a5fa8;--chart-2:#b87230;--chart-3:#2d7d5f;--chart-4:#7b4d8a;--chart-5:#c05040;--chart-6:#1a6e7a;--chart-7:#7a6218;--chart-8:#5a3a7a;--shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow-md:0 4px 12px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.04);--r-sm:6px;--r-md:10px;--r-lg:14px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-up{animation:fadeUp .45s cubic-bezier(.16,1,.3,1) both}
+.fade-up-1{animation-delay:.05s}.fade-up-2{animation-delay:.1s}.fade-up-3{animation-delay:.15s}.fade-up-4{animation-delay:.2s}.fade-up-5{animation-delay:.25s}.fade-up-6{animation-delay:.3s}
+
+/* UPLOAD */
+#upload-zone{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:var(--bg)}
+.up-wrap{text-align:center;max-width:480px;width:100%}
+.up-logo{font-family:'Playfair Display',serif;font-size:28px;font-weight:600;color:var(--ink);letter-spacing:-.02em;margin-bottom:.25rem}
+.up-logo span{color:var(--copper)}
+.up-tagline{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2.5rem}
+.up-card{background:var(--card);border-radius:var(--r-lg);padding:2.5rem;border:1px solid var(--rule);box-shadow:var(--shadow-md);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.up-card:hover,.up-card.drag-over{border-color:var(--copper);box-shadow:0 6px 24px rgba(184,121,58,.12)}
+.up-icon{width:48px;height:48px;border-radius:50%;background:var(--copper-lt);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem}
+.up-icon svg{width:22px;height:22px;stroke:var(--copper);fill:none;stroke-width:1.5}
+.up-title{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:.5rem}
+.up-sub{font-size:13px;color:var(--ink-3);line-height:1.65;margin-bottom:1.5rem}
+.up-btn{background:var(--ink);color:#fff;border:none;padding:10px 24px;border-radius:var(--r-sm);font-size:13px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer;letter-spacing:.02em;transition:background .15s}
+.up-btn:hover{background:#1e2d3f}
+.up-btn-sec{background:transparent;color:var(--ink-2);border:1px solid var(--rule);padding:9px 22px;border-radius:var(--r-sm);font-size:13px;font-family:'IBM Plex Sans',sans-serif;font-weight:400;cursor:pointer;margin-top:10px;transition:border-color .15s,color .15s;display:block;width:100%}
+.up-btn-sec:hover{border-color:var(--ink-3);color:var(--ink)}
+.up-note{font-size:11px;color:var(--ink-3);margin-top:1.25rem;letter-spacing:.03em}
+
+/* DASHBOARD */
+#dashboard{display:block;min-height:100vh}
+.dash-header{background:var(--header);padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;position:relative;overflow:hidden;min-height:72px}
+.dash-header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");opacity:.6;pointer-events:none}
+.dash-title-wrap{position:relative}
+.dash-eyebrow{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--copper-mid);margin-bottom:2px;font-weight:500}
+.dash-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:#f5f3ee;letter-spacing:-.02em;line-height:1.2}
+.dash-period{font-size:11px;color:rgba(255,255,255,.38);margin-top:3px;font-weight:300;letter-spacing:.03em}
+.dash-actions{display:flex;gap:8px;align-items:center;position:relative}
+.btn-header{background:rgba(255,255,255,.07);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.12);padding:6px 14px;border-radius:var(--r-sm);font-size:11px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;transition:background .15s,color .15s}
+.btn-header:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* TAB NAV */
+.tab-nav{background:var(--surface);border-bottom:1px solid var(--rule);padding:0 2.5rem;display:flex;align-items:center;gap:0}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 16px;font-size:10.5px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;color:var(--ink-3);cursor:pointer;letter-spacing:.12em;text-transform:uppercase;transition:color .15s,border-color .15s;white-space:nowrap}
+.tab-btn:hover{color:var(--ink-2)}.tab-btn.active{color:var(--ink);border-bottom-color:var(--copper)}
+
+/* BODY */
+.body{padding:2rem 2.5rem}
+.slabel{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin:1.75rem 0 .75rem;font-weight:500;display:flex;align-items:center;gap:.75rem}
+.slabel::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+/* METRIC CARDS */
+.metrics-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mc{background:var(--card);border-radius:var(--r-md);padding:1.1rem 1.25rem;border:1px solid var(--rule);box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:box-shadow .2s}
+.mc:hover{box-shadow:var(--shadow-md)}
+.mc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--copper),transparent)}
+.mc-label{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:.5rem}
+.mc-value{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.mc-sub{font-size:10px;color:var(--ink-3);margin-top:.35rem;line-height:1.5;font-weight:300}
+
+/* BRIEF PANEL */
+.brief-panel{background:var(--card);border-radius:var(--r-lg);border:1px solid var(--rule);box-shadow:var(--shadow-sm);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.brief-col{padding:1.4rem 1.6rem}.brief-col.pos{border-right:1px solid var(--rule)}
+.brief-hdr{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+.brief-badge{font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:3px 10px;border-radius:100px}
+.brief-badge.pos{background:var(--green-lt);color:var(--green)}.brief-badge.watch{background:var(--amber-lt);color:var(--amber)}
+.brief-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:0}
+.brief-list li{font-size:12.5px;color:var(--ink-2);line-height:1.55;padding:.5rem 0 .5rem 1.25rem;position:relative;border-bottom:1px solid var(--rule-light);font-weight:300}
+.brief-list li:last-child{border-bottom:none}
+.brief-col.pos .brief-list li::before{content:'↑';position:absolute;left:0;color:var(--green-mid);font-size:11px;font-weight:600;top:.55rem}
+.brief-col.watch .brief-list li::before{content:'●';position:absolute;left:0;color:var(--amber-mid);font-size:8px;top:.65rem}
+.brief-list li strong{font-weight:500;color:var(--ink)}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.charts-row-2{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.chart-card{background:var(--card);border-radius:var(--r-md);padding:1.25rem 1.4rem;border:1px solid var(--rule);box-shadow:var(--shadow-sm)}
+.chart-title{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:.9rem}
+.chart-wrap{position:relative;width:100%}
+.clegend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cleg-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-3);font-weight:300}
+.cleg-dot{width:7px;height:7px;border-radius:1px;flex-shrink:0}
+
+/* TABLES */
+.tcard{background:var(--card);border-radius:var(--r-lg);border:1px solid var(--rule);overflow:hidden;box-shadow:var(--shadow-sm)}
+.thead-row{padding:.9rem 1.5rem;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.thead-row h3{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.thead-row span{font-size:11px;color:var(--ink-3);font-weight:300}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--surface);padding:7px 12px;text-align:left;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--rule-light);vertical-align:middle;white-space:nowrap;color:var(--ink-2);font-weight:300}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--surface);transition:background .1s}
+td strong{font-weight:500;color:var(--ink)}
+
+/* TAGS & PILLS */
+.tag{display:inline-flex;align-items:center;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;line-height:1.5;white-space:nowrap}
+.t-pct{background:var(--blue-lt);color:var(--blue)}.t-fix{background:var(--amber-lt);color:var(--amber)}.t-suc{background:var(--green-lt);color:var(--green)}.t-oth{background:#ede9fe;color:#4c1d95}.t-new{background:#ede9fe;color:#4c1d95}.t-old{background:var(--surface);color:var(--ink-3)}.t-y{background:var(--green-lt);color:var(--green)}.t-n{background:var(--surface);color:var(--ink-3)}
+.pill{display:inline-flex;align-items:center;font-size:10px;padding:2px 8px;border-radius:100px;font-weight:500;margin:1px 2px;white-space:nowrap}
+.pill-good{background:var(--green-lt);color:var(--green)}.pill-warn{background:var(--amber-lt);color:var(--amber)}.pill-bad{background:var(--red-lt);color:var(--red)}.pill-info{background:var(--blue-lt);color:var(--blue)}.pill-neutral{background:var(--surface);color:var(--ink-3)}
+.status-on{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--green)}
+.status-on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green-mid);flex-shrink:0}
+.status-rev{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--amber)}
+.status-rev::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--amber-mid);flex-shrink:0}
+.status-flag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--red)}
+.status-flag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red-mid);flex-shrink:0}
+.inv-ok{color:var(--blue);font-family:'IBM Plex Mono',monospace;font-size:11.5px}
+.inv-perf{color:var(--green-mid);font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500}
+.inv-dash{color:var(--rule)}.inv-big{color:var(--chart-4);font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11.5px}
+
+/* CONSULTANT MODULE */
+.con-selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;margin-bottom:1.5rem}
+.con-card-sel{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:.85rem 1.1rem;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.con-card-sel:hover{border-color:var(--copper);box-shadow:var(--shadow-md)}
+.con-card-sel.active{border-color:var(--copper);background:var(--copper-lt)}
+.con-card-name{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:.25rem}
+.con-card-fee{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--copper);font-weight:500}
+.con-card-meta{font-size:10.5px;color:var(--ink-3);margin-top:.15rem}
+.con-drill{display:none}
+.con-drill.visible{display:block;animation:fadeUp .35s cubic-bezier(.16,1,.3,1) both}
+.con-drill-header{display:flex;align-items:baseline;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--rule);margin-bottom:1.5rem;flex-wrap:wrap}
+.con-drill-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.con-drill-meta{font-size:11.5px;color:var(--ink-3);font-weight:300}
+.con-charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+
+/* COMPARE MODULE */
+.cmp-upload-card{background:var(--card);border:1px dashed var(--rule);border-radius:var(--r-lg);padding:2.25rem;text-align:center;cursor:pointer;transition:border-color .2s,box-shadow .2s;margin-bottom:1.5rem}
+.cmp-upload-card:hover{border-color:var(--copper);box-shadow:var(--shadow-md)}
+.cmp-upload-title{font-size:14.5px;font-weight:600;color:var(--ink);margin-bottom:.4rem}
+.cmp-upload-sub{font-size:12px;color:var(--ink-3);margin-bottom:1.25rem;line-height:1.6}
+.cmp-periods{display:flex;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap}
+.cmp-period-badge{flex:1;min-width:180px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:.85rem 1.1rem}
+.cmp-period-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.cmp-period-label{font-size:9px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;font-weight:500;margin-bottom:3px}
+.cmp-period-name{font-size:13px;font-weight:600;color:var(--ink)}
+.cmp-kpi-table{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.cmp-kpi-table table{width:100%;border-collapse:collapse}
+.cmp-kpi-table th{background:var(--surface);padding:7px 14px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--rule)}
+.cmp-kpi-table td{padding:8px 14px;border-bottom:1px solid var(--rule-light);font-size:12.5px;vertical-align:middle}
+.cmp-kpi-table tr:last-child td{border-bottom:none}
+.delta-up{color:var(--green-mid);font-size:11px;font-weight:600}
+.delta-dn{color:var(--red-mid);font-size:11px;font-weight:600}
+.delta-eq{color:var(--ink-3);font-size:11px}
+.cmp-charts-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.cmp-select{font-family:'IBM Plex Sans',sans-serif;font-size:12px;padding:6px 10px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--card);color:var(--ink);outline:none;cursor:pointer}
+.cmp-select:focus{border-color:var(--copper)}
+.cmp-action-btn{background:var(--ink);color:#fff;border:none;padding:7px 16px;border-radius:var(--r-sm);font-size:11.5px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer;transition:background .15s}
+.cmp-action-btn:hover{background:#1e2d3f}
+.cmp-note{font-size:11.5px;color:var(--ink-3);font-weight:300;line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- UPLOAD SCREEN -->
+<div id="upload-zone">
+  <div class="up-wrap">
+    <div class="up-logo">ES <span>Intelligence</span></div>
+    <div class="up-tagline">Mandate Diagnostic Platform</div>
+    <div class="up-card" id="drop-zone">
+      <div class="up-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+      <div class="up-title">Upload mandate data</div>
+      <div class="up-sub">Drop your updated mandate tracker to refresh the full diagnostic. Standard ES format — .xlsx, .xls, or .csv.</div>
+      <button class="up-btn" onclick="document.getElementById('file-input').click()">Choose file</button>
+      <input type="file" id="file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFile(this.files[0])">
+      <button class="up-btn-sec" onclick="loadPreloaded()">← Back to April 2026 data</button>
+      <p class="up-note">Drag &amp; drop supported</p>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="dash-header">
+    <div class="dash-title-wrap">
+      <div class="dash-eyebrow">Executive Search</div>
+      <div class="dash-title">Mandate Intelligence</div>
+      <div class="dash-period" id="dash-period"></div>
+    </div>
+    <div class="dash-actions">
+      <button class="btn-header" onclick="showUpload()">↑ Upload new data</button>
+    </div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tbtn-overview" onclick="switchTab('overview')">Overview</button>
+    <button class="tab-btn" id="tbtn-consultants" onclick="switchTab('consultants')">Consultants</button>
+    <button class="tab-btn" id="tbtn-compare" onclick="switchTab('compare')">Compare</button>
+  </div>
+
+  <!-- ═══ OVERVIEW TAB ═══ -->
+  <div id="tab-overview" class="tab-pane">
+  <div class="body">
+    <div class="slabel fade-up fade-up-1">At a glance</div>
+    <div class="metrics-grid fade-up fade-up-2" id="metrics-grid"></div>
+    <div class="slabel fade-up fade-up-3">Firm brief</div>
+    <div class="brief-panel fade-up fade-up-4" id="firm-brief"></div>
+    <div class="slabel fade-up fade-up-4">Portfolio mix</div>
+    <div class="charts-row fade-up fade-up-4">
+      <div class="chart-card">
+        <div class="chart-title">Fee structure</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="c-feetype" role="img"></canvas></div>
+        <div class="clegend" id="l-feetype"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Fees &amp; mandates by vertical</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="c-vertical" role="img"></canvas></div>
+        <div class="clegend" id="l-vertical"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">New vs repeat clients</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="c-newold" role="img"></canvas></div>
+        <div class="clegend" id="l-newold"></div>
+      </div>
+    </div>
+    <div class="slabel fade-up fade-up-5">Consultant performance</div>
+    <div class="charts-row-2 fade-up fade-up-5">
+      <div class="chart-card">
+        <div class="chart-title">BD origination — fees &amp; mandate count</div>
+        <div class="chart-wrap" id="c-con-wrap" style="height:220px"><canvas id="c-consultant" role="img"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Invoice tranche pool</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="c-invoice" role="img"></canvas></div>
+      </div>
+    </div>
+    <div class="slabel fade-up fade-up-5">Consultant scorecard</div>
+    <div class="tcard fade-up fade-up-5">
+      <div class="thead-row"><h3>BD performance by consultant</h3></div>
+      <div class="scroll"><div id="consultant-table"></div></div>
+    </div>
+    <div class="slabel fade-up fade-up-6">Mandate health check</div>
+    <div class="tcard fade-up fade-up-6">
+      <div class="thead-row">
+        <h3>Compliance vs leadership targets</h3>
+        <span>CTC ≥ ₹1 Cr &nbsp;·&nbsp; Fee ≥ ₹25L &nbsp;·&nbsp; Fee% ≥ 25% or ₹40L+ acceptable &nbsp;·&nbsp; Board/ID roles exempt</span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Mandate</th><th>Client</th><th>Role</th><th>CTC</th><th>Fee</th><th>Fee %</th><th>Fee type</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody id="compliance-tbody"></tbody>
+      </table></div>
+    </div>
+    <div class="slabel fade-up fade-up-6">Invoice structure</div>
+    <div class="tcard fade-up fade-up-6">
+      <div class="thead-row"><h3>Tranche map per mandate</h3><span>R = Retainer &nbsp;·&nbsp; S = Shortlisting &nbsp;·&nbsp; O = Offer &nbsp;·&nbsp; J = Joining &nbsp;·&nbsp; P = Performance</span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Mandate</th><th>Client</th><th>R</th><th>S</th><th>O</th><th>J</th><th>Perf 3M</th><th>Perf 6M</th><th>Type</th><th>%</th></tr></thead>
+        <tbody id="invoice-tbody"></tbody>
+      </table></div>
+    </div>
+    <div class="slabel fade-up fade-up-6">Full register</div>
+    <div class="tcard fade-up fade-up-6" style="margin-bottom:2rem">
+      <div class="thead-row"><h3>All mandates</h3></div>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>Mandate</th><th>Date</th><th>Client</th><th>Position</th><th>Vertical</th><th>CTC</th><th>Fee</th><th>%</th><th>Type</th><th>Client type</th><th>GTM</th><th>BD</th><th>Execution</th><th>EM / RC</th></tr></thead>
+        <tbody id="register-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+  </div><!-- end tab-overview -->
+
+  <!-- ═══ CONSULTANTS TAB ═══ -->
+  <div id="tab-consultants" class="tab-pane" style="display:none">
+  <div class="body">
+    <div class="slabel fade-up fade-up-1">Select a consultant</div>
+    <div id="con-selector" class="con-selector fade-up fade-up-2"></div>
+    <div id="con-drill" class="con-drill"></div>
+    <div id="con-empty" style="padding:3rem 0;text-align:center;color:var(--ink-3);font-size:13px;font-weight:300">Select a consultant above to view their individual performance analysis.</div>
+  </div>
+  </div><!-- end tab-consultants -->
+
+  <!-- ═══ COMPARE TAB ═══ -->
+  <div id="tab-compare" class="tab-pane" style="display:none">
+  <div class="body">
+    <div class="slabel fade-up fade-up-1">Period-over-period comparison</div>
+    <div id="cmp-p2-load" class="fade-up fade-up-2">
+      <div class="cmp-upload-card" onclick="document.getElementById('cmp-file-input').click()">
+        <div class="up-icon" style="margin:0 auto .85rem"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--copper);fill:none;stroke-width:1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="cmp-upload-title">Load a second period to compare</div>
+        <div class="cmp-upload-sub">Currently showing <strong id="cmp-p1-label"></strong>.<br>Upload a second period's Excel/CSV to view a side-by-side comparison.</div>
+        <button class="up-btn" type="button">Choose period 2 file</button>
+        <input type="file" id="cmp-file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleCompareFile(this.files[0])">
+      </div>
+    </div>
+    <div id="cmp-view" style="display:none"></div>
+
+    <div class="slabel fade-up fade-up-3" style="margin-top:1.5rem">Consultant comparison</div>
+    <div class="fade-up fade-up-4">
+      <div class="tcard" style="padding:1rem 1.5rem;margin-bottom:1rem">
+        <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+          <span class="cmp-note">Compare</span>
+          <select id="cmp-con-a" class="cmp-select"><option value="">— Select consultant A —</option></select>
+          <span class="cmp-note" style="font-weight:500">vs</span>
+          <select id="cmp-con-b" class="cmp-select"><option value="">— Select consultant B —</option></select>
+          <button class="cmp-action-btn" onclick="renderConCompare()">Compare</button>
+          <span class="cmp-note" id="cmp-con-hint">Choose two consultants from the current period</span>
+        </div>
+      </div>
+      <div id="con-compare-result"></div>
+    </div>
+  </div>
+  </div><!-- end tab-compare -->
+
+</div><!-- end dashboard -->
+<script>
+// ── TARGETS ─────────────────────────────────
+const TARGET_CTC=10000000,TARGET_FEE=2500000,TARGET_PCT=25,MEANINGFUL=4000000;
+const BOARD_KW=['independent director','board member','board director','non-executive director','ned ','chairperson','chairman','chairwoman'];
+const isBoardRole=m=>BOARD_KW.some(k=>m.position.toLowerCase().includes(k));
+const CH={};
+const killChart=id=>{if(CH[id]){CH[id].destroy();delete CH[id];}};
+const CPAL=['#2a5fa8','#b87230','#2d7d5f','#7b4d8a','#c05040','#1a6e7a','#7a6218','#5a3a7a'];
+
+// ── GLOBAL STATE ──────────────────────────────
+const G={mandates:[],period:'',compareMandates:null,comparePeriod:''};
+
+// ── CHART PLUGIN: mandate count labels on horizontal bars ──
+const mandateLabelPlugin={
+  id:'mandateLabel',
+  afterDatasetsDraw(chart,args,opts){
+    if(!opts||!opts.counts)return;
+    const{ctx,scales:{x}}=chart;
+    const meta=chart.getDatasetMeta(0);
+    meta.data.forEach((bar,i)=>{
+      const count=opts.counts[i];if(!count)return;
+      ctx.save();
+      ctx.fillStyle='#6b7280';
+      ctx.font='500 10px "IBM Plex Mono"';
+      ctx.textAlign='left';ctx.textBaseline='middle';
+      ctx.fillText(`${count} mandate${count!==1?'s':''}`,bar.x+8,bar.y);
+      ctx.restore();
+    });
+  }
+};
+Chart.register(mandateLabelPlugin);
+
+// ── APRIL 2026 DATA ───────────────────────────
+const APRIL_2026={
+  period:'April 2026 — FY 2026-27',
+  mandates:[
+    {id:'ES001/2627',date:'13-Apr-26',client:'Religare Invest Limited',newOld:'new',position:'CTO - Religare Finvest',v1:'BFSI',v2:'NBFC',v3:'Retail Lending',gtm:true,bd:'Shilpa/Chetan',bdNames:['Shilpa','Chetan'],exec:'Shilpa',em:'Anagha',ctc:15000000,pct:27,fee:4050000,feeType:'percentage',retainer:1350000,shortlisting:1350000,offer:0,joining:1350000,perf3:0,perf6:0,status:'Regular',remarks:''},
+    {id:'ES002/2627',date:'14-Apr-26',client:'Genisys Information Systems India Pvt Ltd',newOld:'old',position:'Head of Sales, U.S.',v1:'Technology',v2:'IT/ITeS',v3:'IT Software',gtm:false,bd:'Sandeep',bdNames:['Sandeep'],exec:'Sandeep',em:'Anupama',ctc:15000000,pct:23,fee:3450000,feeType:'percentage',retainer:862500,shortlisting:862500,offer:862500,joining:862500,perf3:0,perf6:0,status:'Regular',remarks:''},
+    {id:'ES003/2627',date:'20-Apr-26',client:'Tufropes Private Limited',newOld:'new',position:'Regional Manager — Southeast Asia',v1:'Industrial',v2:'Manufacturing',v3:'Industrial Goods & Technology',gtm:false,bd:'Sonika',bdNames:['Sonika'],exec:'Sonika',em:'Tarasha',ctc:13887000,pct:28,fee:3888360,feeType:'percentage',retainer:972090,shortlisting:972090,offer:972090,joining:972090,perf3:0,perf6:0,status:'Regular',remarks:'Value added services'},
+    {id:'ES005/2627',date:'20-Apr-26',client:'Ushodaya Enterprises Private Limited',newOld:'new',position:'COO',v1:'Industrial',v2:'',v3:'',gtm:false,bd:'Venkat',bdNames:['Venkat'],exec:'Venkat/Ruchi',em:'Harshini',ctc:10000000,pct:30,fee:3000000,feeType:'percentage',retainer:600000,shortlisting:600000,offer:600000,joining:600000,perf3:0,perf6:600000,status:'Regular',remarks:'Value added services'},
+    {id:'ES008/2627',date:'23-Apr-26',client:'GSK India Global Services Pvt Ltd',newOld:'old',position:'Confidential — GSK GCC',v1:'GCC',v2:'',v3:'',gtm:true,bd:'Neha M/Rajesh',bdNames:['Neha M','Rajesh'],exec:'Neha M',em:'Tulika/Arunima',ctc:13000000,pct:22,fee:2860000,feeType:'percentage',retainer:715000,shortlisting:715000,offer:0,joining:715000,perf3:715000,perf6:0,status:'Regular',remarks:''},
+    {id:'ES009/2627',date:'29-Apr-26',client:'Bandhan AMC Limited',newOld:'new',position:'Confidential — Bandhan AMC',v1:'BFSI',v2:'',v3:'',gtm:true,bd:'Shilpa',bdNames:['Shilpa'],exec:'Shilpa',em:'',ctc:23800000,pct:25,fee:5950000,feeType:'percentage',retainer:1983333,shortlisting:1983333,offer:0,joining:1983333,perf3:0,perf6:0,status:'Regular',remarks:'Partial services'},
+    {id:'ES004/2627',date:'20-Apr-26',client:'TVS Supply Chain Solutions Limited',newOld:'old',position:'Confidential — Global CIO',v1:'Industrial',v2:'',v3:'',gtm:true,bd:'Venkat',bdNames:['Venkat'],exec:'Venkat/Ruchi',em:'Ayushi',ctc:17500000,pct:23,fee:4000000,feeType:'fixed',retainer:1000000,shortlisting:1000000,offer:1000000,joining:1000000,perf3:0,perf6:0,status:'Regular',remarks:'No value added services'},
+    {id:'ES006/2627',date:'21-Apr-26',client:'Multi Commodity Exchange Clearing Corp Ltd',newOld:'new',position:'Executive Director — Regulatory & Compliance',v1:'BFSI',v2:'',v3:'',gtm:true,bd:'Sandeep/Sanya',bdNames:['Sandeep','Sanya'],exec:'Sandeep/Sanya',em:'Akshita',ctc:15000000,pct:17,fee:2500000,feeType:'fixed',retainer:625000,shortlisting:625000,offer:0,joining:625000,perf3:625000,perf6:0,status:'Regular',remarks:'No value added services'},
+    {id:'ES007/2627',date:'22-Apr-26',client:'JSW Motors Limited',newOld:'new',position:'Head — China Office',v1:'Industrial',v2:'',v3:'',gtm:true,bd:'Venkat',bdNames:['Venkat'],exec:'Venkat/Ruchi',em:'Ayushi',ctc:17500000,pct:23,fee:4000000,feeType:'fixed',retainer:1000000,shortlisting:1000000,offer:0,joining:2000000,perf3:0,perf6:0,status:'Regular',remarks:'Value added services'},
+    {id:'ES010/2627',date:'30-Apr-26',client:'JSW Motors Limited',newOld:'new',position:'Head — Policy Advocacy & Incentives',v1:'Industrial',v2:'',v3:'',gtm:true,bd:'Venkat',bdNames:['Venkat'],exec:'Venkat/Ruchi',em:'Kanika A',ctc:17500000,pct:23,fee:4000000,feeType:'fixed',retainer:1000000,shortlisting:1000000,offer:0,joining:2000000,perf3:0,perf6:0,status:'Regular',remarks:'Value added services'},
+    {id:'ES012/2627',date:'30-Apr-26',client:'Bandhan Financial Services Ltd',newOld:'old',position:'Independent Director (Joe)',v1:'BFSI',v2:'',v3:'',gtm:false,bd:'Sandeep',bdNames:['Sandeep'],exec:'Sandeep',em:'Anagha',ctc:5000000,pct:14,fee:700000,feeType:'success',retainer:0,shortlisting:0,offer:0,joining:700000,perf3:0,perf6:0,status:'Regular',remarks:''},
+  ]
+};
+
+// ── PARSERS ───────────────────────────────────
+function handleFile(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'binary',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];parseAndRender(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),file.name.replace(/\.[^.]+$/,''));}catch(err){alert('Error reading file: '+err.message);}};
+  r.readAsBinaryString(file);
+}
+function handleCompareFile(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'binary',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];parseForCompare(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),file.name.replace(/\.[^.]+$/,''));}catch(err){alert('Error reading file: '+err.message);}};
+  r.readAsBinaryString(file);
+}
+function parseRows(rows){
+  let hi=-1,headers=[];
+  for(let i=0;i<Math.min(rows.length,15);i++){const s=rows[i].map(c=>String(c).toLowerCase()).join('|');if(s.includes('mandate number')||(s.includes('sr')&&s.includes('no'))){hi=i;headers=rows[i].map(c=>String(c).trim());break;}}
+  if(hi<0){alert('Header row not found.');return null;}
+  const C={};
+  const MAPS={mandateNum:['mandate number'],signedDate:['signed date'],client:['name of the client'],newOld:['new/old'],position:['position/s','position'],v1:['vertical level 1'],v2:['vertical level 2'],gtm:['gtm(y/n)','gtm'],bdBrought:['consultant who brought'],bdConsultants:['consultants -bd','consultants-bd'],execConsultant:['consultant - execution'],em:['em/rc/asso'],ctc:['estimated ctc'],pct:['percentage'],searchFees:['search fees'],retainer:['retainer'],shortlisting:['shortlisting'],offer:['offer'],joining:['joining'],perf3:['perf2: 3 months','3 months'],perf6:['perf2: 6 months','6 months'],status:['status of the mandate']};
+  headers.forEach((h,i)=>{const hl=h.toLowerCase();for(const[k,pp]of Object.entries(MAPS)){if(C[k]==null&&pp.some(p=>hl.includes(p)))C[k]=i;}});
+  const num=v=>{if(v===''||v==null)return 0;if(typeof v==='number')return v;return parseFloat(String(v).replace(/[₹,\s\-–]/g,''))||0;};
+  const pp=v=>{const n=num(v);return n>1?n:n*100;};
+  const fd=v=>{if(!v)return'';if(v instanceof Date)return v.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});return String(v);};
+  const s=v=>String(v||'').trim();
+  let sec='percentage';const mandates=[];
+  for(let i=hi+1;i<rows.length;i++){
+    const row=rows[i];
+    const peek=row.slice(0,5).map(c=>String(c).toLowerCase()).join(' ');
+    if(peek.includes('fixed fee')){sec='fixed';continue;}
+    if(peek.includes('other es')||peek.includes('mm mandate')){sec='other';continue;}
+    const mn=s(row[C.mandateNum]);if(!mn.match(/^(es|mm)\d+\//i))continue;
+    const R=num(row[C.retainer]),SL=num(row[C.shortlisting]),O=num(row[C.offer]),J=num(row[C.joining]),p3=num(row[C.perf3]),p6=num(row[C.perf6]);
+    const bdRaw=s(row[C.bdBrought])||s(row[C.bdConsultants]);
+    let feeType=sec;if(R===0&&SL===0&&J>0)feeType='success';
+    mandates.push({id:mn,date:fd(row[C.signedDate]),client:s(row[C.client]),newOld:s(row[C.newOld]).toLowerCase(),position:s(row[C.position]),v1:s(row[C.v1]),v2:s(row[C.v2]),gtm:s(row[C.gtm]).toUpperCase()==='Y',bd:bdRaw,bdNames:bdRaw.split(/[\/,]/).map(x=>x.trim()).filter(Boolean),exec:s(row[C.execConsultant]),em:s(row[C.em]),ctc:num(row[C.ctc]),pct:pp(row[C.pct]),fee:num(row[C.searchFees]),feeType,retainer:R,shortlisting:SL,offer:O,joining:J,perf3:p3,perf6:p6,status:s(row[C.status])});
+  }
+  if(!mandates.length){alert('No mandates found — check IDs start with ES or MM.');return null;}
+  return mandates;
+}
+function parseAndRender(rows,label){const m=parseRows(rows);if(m)renderDashboard(m,label);}
+function parseForCompare(rows,label){const m=parseRows(rows);if(!m)return;G.compareMandates=m;G.comparePeriod=label;setupCompareTab();}
+
+// ── FORMATTERS ────────────────────────────────
+const inr=n=>{if(!n||n===0)return'—';if(n>=10000000)return'₹'+(n/10000000).toFixed(2)+' Cr';if(n>=100000)return'₹'+(n/100000).toFixed(1)+'L';return'₹'+Math.round(n).toLocaleString('en-IN');};
+const fmtL=n=>(n/100000).toFixed(1);
+const typeTag=t=>({percentage:'<span class="tag t-pct">%</span>',fixed:'<span class="tag t-fix">Fixed</span>',success:'<span class="tag t-suc">Success</span>',other:'<span class="tag t-oth">Other</span>'}[t]||'');
+
+// ── COMPLIANCE ────────────────────────────────
+function compliance(m){
+  const board=isBoardRole(m);
+  const ctcOk=m.ctc>=TARGET_CTC,feeOk=board||m.fee>=TARGET_FEE;
+  const pctOk=m.feeType==='percentage'?(m.pct>=TARGET_PCT||m.fee>=MEANINGFUL):(m.fee>=MEANINGFUL||m.feeType==='success'||board);
+  let overall=(!ctcOk||!feeOk)?'red':(!pctOk||(m.fee>=TARGET_FEE&&m.fee<MEANINGFUL&&!board))?'amber':'green';
+  const notes=[];
+  if(!ctcOk)notes.push('CTC below ₹1 Cr threshold');
+  if(board)notes.push('Board/ID role — fee floor not applicable');
+  else if(!feeOk)notes.push('Fee below ₹25L floor — may warrant review');
+  if(m.feeType==='percentage'&&m.pct>0&&m.pct<TARGET_PCT&&m.fee>=TARGET_FEE&&m.fee<MEANINGFUL&&!board)notes.push('Fee% below 25% — meets fee floor, below ₹40L threshold');
+  if(m.fee>=MEANINGFUL&&m.feeType!=='success')notes.push('Fee ≥ ₹40L — within acceptable range');
+  if(!notes.length)notes.push('Meets all targets');
+  return{overall,note:notes.join(' · ')};
+}
+
+// ── BUILD CONSULTANT MAP ──────────────────────
+function buildCMap(mandates){
+  const cMap={};
+  mandates.forEach(m=>m.bdNames.forEach(nm=>{
+    if(!cMap[nm])cMap[nm]={fee:0,mds:[],pcts:[],solo:0,co:0,verts:new Set(),fees:[],ctcs:[]};
+    cMap[nm].fee+=m.fee;cMap[nm].mds.push(m.id);cMap[nm].fees.push(m.fee);cMap[nm].ctcs.push(m.ctc);
+    if(m.pct>0)cMap[nm].pcts.push(m.pct);
+    if(m.bdNames.length===1)cMap[nm].solo++;else cMap[nm].co++;
+    if(m.v1)cMap[nm].verts.add(m.v1);
+  }));
+  return cMap;
+}
+</script>
+<script>
+// ── MAIN RENDER ───────────────────────────────
+function renderDashboard(mandates,period){
+  G.mandates=mandates;G.period=period;
+  document.getElementById('upload-zone').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  const totalFee=mandates.reduce((s,m)=>s+m.fee,0);
+  const totalCtc=mandates.reduce((s,m)=>s+m.ctc,0);
+  const n=mandates.length;
+  const pctMs=mandates.filter(m=>m.feeType==='percentage'&&m.pct>0);
+  const avgPctOnly=pctMs.length?pctMs.reduce((s,m)=>s+m.pct,0)/pctMs.length:0;
+  const allPctMs=mandates.filter(m=>m.pct>0);
+  const avgPctAll=allPctMs.length?allPctMs.reduce((s,m)=>s+m.pct,0)/allPctMs.length:0;
+  document.getElementById('dash-period').textContent=`${n} mandates · ${period} · Generated ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}`;
+  const el=document.getElementById('cmp-p1-label');if(el)el.textContent=period;
+  document.getElementById('metrics-grid').innerHTML=[
+    {l:'Total mandates',v:n,s:`${mandates.filter(m=>m.feeType==='percentage').length} % · ${mandates.filter(m=>m.feeType==='fixed').length} fixed · ${mandates.filter(m=>m.feeType==='success').length} success`},
+    {l:'Total search fees',v:inr(totalFee),s:'Total pipeline'},
+    {l:'Avg fee / mandate',v:inr(totalFee/n),s:`Min ${inr(Math.min(...mandates.map(m=>m.fee)))} · Max ${inr(Math.max(...mandates.map(m=>m.fee)))}`},
+    {l:'Avg CTC',v:inr(totalCtc/n),s:`Total pool: ${inr(totalCtc)}`},
+    {l:'Avg fee %',v:avgPctOnly.toFixed(1)+'%',s:`Target 25% · Blended: ${avgPctAll.toFixed(1)}%`},
+  ].map(c=>`<div class="mc"><div class="mc-label">${c.l}</div><div class="mc-value">${c.v}</div><div class="mc-sub">${c.s}</div></div>`).join('');
+  renderBrief(mandates,totalFee,avgPctOnly,n);
+  renderCharts(mandates,totalFee);
+  renderConsultantTable(mandates,totalFee);
+  document.getElementById('compliance-tbody').innerHTML=mandates.map(m=>{
+    const{overall,note}=compliance(m);
+    const badge={green:'<span class="status-on">On target</span>',amber:'<span class="status-rev">Review</span>',red:'<span class="status-flag">Flag</span>'}[overall];
+    const isBoard=isBoardRole(m);
+    return`<tr><td><strong>${m.id}</strong></td><td>${m.client}</td><td>${isBoard?'<span class="tag t-suc">Board/ID</span>':''}</td><td class="mono">${inr(m.ctc)}</td><td class="mono" style="font-weight:500;color:var(--ink)">${inr(m.fee)}</td><td class="mono">${m.pct?m.pct.toFixed(0)+'%':'—'}</td><td>${typeTag(m.feeType)}</td><td>${badge}</td><td style="color:var(--ink-3);font-size:11.5px;white-space:normal;max-width:200px;font-weight:300">${note}</td></tr>`;
+  }).join('');
+  document.getElementById('invoice-tbody').innerHTML=mandates.map(m=>{
+    const tc=(v,lbl)=>{if(!v||v===0)return`<span class="inv-dash">—</span>`;if(lbl==='P')return`<span class="inv-perf">${inr(v)}</span>`;if(lbl==='J'&&m.retainer>0&&v>m.retainer*1.4)return`<span class="inv-big">${inr(v)}</span>`;return`<span class="inv-ok">${inr(v)}</span>`;};
+    return`<tr><td><strong>${m.id}</strong></td><td>${m.client}</td><td>${tc(m.retainer,'R')}</td><td>${tc(m.shortlisting,'S')}</td><td>${tc(m.offer,'O')}</td><td>${tc(m.joining,'J')}</td><td>${tc(m.perf3,'P')}</td><td>${tc(m.perf6,'P')}</td><td>${typeTag(m.feeType)}</td><td class="mono">${m.pct?m.pct.toFixed(0)+'%':'—'}</td></tr>`;
+  }).join('');
+  document.getElementById('register-tbody').innerHTML=mandates.map((m,i)=>`<tr><td style="color:var(--ink-3)">${i+1}</td><td><strong>${m.id}</strong></td><td style="color:var(--ink-3)">${m.date}</td><td>${m.client}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink-3)">${m.position}</td><td>${m.v1}${m.v2?` <span style="color:var(--ink-3);font-size:10px">· ${m.v2}</span>`:''}</td><td class="mono">${inr(m.ctc)}</td><td class="mono" style="font-weight:500;color:var(--ink)">${inr(m.fee)}</td><td class="mono">${m.pct?m.pct.toFixed(0)+'%':'—'}</td><td>${typeTag(m.feeType)}</td><td>${m.newOld.includes('new')?'<span class="tag t-new">New</span>':'<span class="tag t-old">Old</span>'}</td><td>${m.gtm?'<span class="tag t-y">GTM</span>':'<span class="tag t-n">—</span>'}</td><td>${m.bd}</td><td>${m.exec}</td><td>${m.em}</td></tr>`).join('');
+  populateConCompareDropdowns();
+}
+
+// ── BRIEF (FIRM COMMENTARY) ───────────────────
+function renderBrief(mandates,totalFee,avgPctOnly,n){
+  const positives=[],watchouts=[];
+  const belowCTC=mandates.filter(m=>m.ctc>0&&m.ctc<TARGET_CTC);
+  belowCTC.length===0?positives.push(`All <strong>${n} mandates</strong> clear the ₹1 Cr CTC minimum — full pipeline compliance.`):watchouts.push(`<strong>${belowCTC.length} mandate(s)</strong> below ₹1 Cr CTC: ${belowCTC.map(m=>m.client).join(', ')}.`);
+  const boardMs=mandates.filter(m=>isBoardRole(m));
+  const belowFeeMin=mandates.filter(m=>m.fee<TARGET_FEE&&!isBoardRole(m));
+  belowFeeMin.length===0?positives.push(`Fee floor maintained across all search mandates.${boardMs.length?` ${boardMs.length} Board/ID mandate(s) appropriately exempted.`:''}`):watchouts.push(`<strong>${belowFeeMin.length} search mandate(s)</strong> are below the ₹25L fee floor: ${belowFeeMin.map(m=>m.client).join(', ')} — may be worth reviewing at renewal.`);
+  const avgFee=totalFee/n;
+  if(avgFee>=MEANINGFUL)positives.push(`Average fee of <strong>${inr(avgFee)}</strong> is ${Math.round(avgFee/TARGET_FEE*100-100)}% above the ₹25L minimum — strong deal quality.`);
+  const pctMs=mandates.filter(m=>m.feeType==='percentage'&&m.pct>0);
+  const below25Low=pctMs.filter(m=>m.pct<TARGET_PCT&&m.fee<MEANINGFUL&&!isBoardRole(m));
+  const below25Ok=pctMs.filter(m=>m.pct<TARGET_PCT&&m.fee>=MEANINGFUL);
+  if(below25Low.length===0&&pctMs.length>0)positives.push(`All % mandates: avg <strong>${avgPctOnly.toFixed(1)}%</strong> — at or above the 25% target rate.`);
+  if(below25Ok.length>0)positives.push(`<strong>${below25Ok.length} mandate(s)</strong> priced below 25% but yield ≥ ₹40L — within acceptable range.`);
+  if(below25Low.length>0)watchouts.push(`<strong>${below25Low.length} mandate(s)</strong> below 25% and below ₹40L: ${below25Low.map(m=>`${m.client} (${m.pct.toFixed(0)}%)`).join(', ')} — may be worth revisiting fee rates at the next opportunity.`);
+  const fixMs=mandates.filter(m=>m.feeType==='fixed');
+  if(fixMs.length>0){
+    const fixFee=fixMs.reduce((s,m)=>s+m.fee,0),fixCtc=fixMs.reduce((s,m)=>s+m.ctc,0);
+    const effPct=(fixFee/fixCtc*100),forgone=fixCtc*(TARGET_PCT/100)-fixFee;
+    const belowM=fixMs.filter(m=>m.fee<MEANINGFUL);
+    belowM.length>0?watchouts.push(`Fixed fee mandates effective at <strong>${effPct.toFixed(1)}%</strong> — ₹${fmtL(forgone)}L below 25% equivalent pricing. ES006 (MCX CC) is at the minimum ₹25L threshold; the rate structure may be worth revisiting.`):positives.push(`All <strong>${fixMs.length} fixed-fee</strong> mandates yield ≥ ₹40L — deals are priced with adequate value despite fixed structure.`);
+  }
+  const newMs=mandates.filter(m=>m.newOld.includes('new'));
+  const newPct=newMs.reduce((s,m)=>s+m.fee,0)/totalFee*100;
+  newPct>=55?positives.push(`<strong>${newPct.toFixed(0)}%</strong> of fees from new clients — strong outbound momentum this period.`):watchouts.push(`<strong>${newPct.toFixed(0)}%</strong> of fees from new clients this period — there is an opportunity to deepen new client outreach going forward.`);
+  const clientCount={};mandates.forEach(m=>{clientCount[m.client]=(clientCount[m.client]||0)+1;});
+  const repeatClients=Object.entries(clientCount).filter(([,c])=>c>=2);
+  if(repeatClients.length>0)positives.push(`${repeatClients.map(([c,n])=>`<strong>${c.split(' ')[0]}</strong> (${n} mandates)`).join(', ')} — strong repeat client signals expanding scope.`);
+  const cFees={};mandates.forEach(m=>m.bdNames.forEach(nm=>{cFees[nm]=(cFees[nm]||0)+m.fee;}));
+  const cSorted=Object.entries(cFees).sort((a,b)=>b[1]-a[1]);
+  const topPct=cSorted[0][1]/totalFee*100;
+  topPct>40?watchouts.push(`<strong>${cSorted[0][0]}</strong> accounts for ${topPct.toFixed(0)}% of total fees — broadening origination coverage across the team would strengthen pipeline resilience.`):positives.push(`Fees distributed across <strong>${cSorted.length} BD consultants</strong> — no single point of pipeline dependency.`);
+  const upfront=mandates.reduce((s,m)=>s+m.retainer+m.shortlisting,0);
+  const upPct=upfront/totalFee*100;
+  upPct>=35?positives.push(`<strong>${upPct.toFixed(0)}%</strong> of fees collectible upfront (retainer + shortlisting) — good cash protection before placement.`):watchouts.push(`<strong>${upPct.toFixed(0)}%</strong> of fees are secured upfront — the remaining ${(100-upPct).toFixed(0)}% is milestone-linked and contingent on placement completion.`);
+  const perfMs=mandates.filter(m=>m.perf3>0||m.perf6>0);
+  perfMs.length>=Math.ceil(n*0.35)?positives.push(`${perfMs.length} mandates carry performance clauses — aligned post-placement incentives.`):watchouts.push(`<strong>${perfMs.length} of ${n}</strong> mandates carry performance clauses — there is scope to build in more post-placement fee structures on future mandates.`);
+  document.getElementById('firm-brief').innerHTML=`
+    <div class="brief-col pos"><div class="brief-hdr"><span class="brief-badge pos">Strengths</span></div><ul class="brief-list">${positives.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    <div class="brief-col watch"><div class="brief-hdr"><span class="brief-badge watch">Watch out</span></div><ul class="brief-list">${watchouts.map(w=>`<li>${w}</li>`).join('')}</ul></div>`;
+}
+</script>
+<script>
+// ── CHARTS (ENHANCED WITH COMBINED VIEWS) ────
+function renderCharts(mandates,totalFee){
+  const GC='rgba(0,0,0,.04)',TC='#9ca3af';
+
+  // Fee structure donut
+  killChart('c-feetype');
+  const ftG={};mandates.forEach(m=>{ftG[m.feeType]=(ftG[m.feeType]||0)+m.fee;});
+  const ftK=Object.keys(ftG);
+  const ftC={percentage:CPAL[0],fixed:CPAL[1],success:CPAL[2],other:CPAL[3]};
+  const ftN={percentage:'% Based',fixed:'Fixed fee',success:'Success',other:'Other'};
+  CH['c-feetype']=new Chart(document.getElementById('c-feetype'),{
+    type:'doughnut',data:{labels:ftK.map(k=>ftN[k]||k),datasets:[{data:ftK.map(k=>ftG[k]),backgroundColor:ftK.map(k=>ftC[k]||'#888'),borderWidth:0,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+fmtL(ctx.raw)+'L ('+Math.round(ctx.raw/totalFee*100)+'%)'}}}}
+  });
+  document.getElementById('l-feetype').innerHTML=ftK.map(k=>`<span class="cleg-item"><span class="cleg-dot" style="background:${ftC[k]||'#888'}"></span>${ftN[k]||k} ${Math.round(ftG[k]/totalFee*100)}%</span>`).join('');
+
+  // COMBINED: Fees by vertical + mandate count (grouped bars, secondary axis)
+  killChart('c-vertical');
+  const vG={};mandates.forEach(m=>{const v=m.v1||'Other';if(!vG[v])vG[v]={fee:0,count:0};vG[v].fee+=m.fee;vG[v].count++;});
+  const vS=Object.entries(vG).sort((a,b)=>b[1].fee-a[1].fee);
+  CH['c-vertical']=new Chart(document.getElementById('c-vertical'),{
+    type:'bar',
+    data:{
+      labels:vS.map(([k])=>k),
+      datasets:[
+        {label:'Fees (₹L)',data:vS.map(([,v])=>parseFloat(fmtL(v.fee))),backgroundColor:vS.map((_,i)=>CPAL[i%CPAL.length]),borderWidth:0,borderRadius:4,yAxisID:'y'},
+        {label:'Mandates',data:vS.map(([,v])=>v.count),backgroundColor:vS.map((_,i)=>CPAL[i%CPAL.length]+'55'),borderWidth:0,borderRadius:4,yAxisID:'y2',barThickness:8}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.datasetIndex===0?' ₹'+ctx.raw+'L':' '+ctx.raw+' mandate'+(ctx.raw!==1?'s':'')}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:TC,font:{size:10},maxRotation:20}},
+        y:{grid:{color:GC},ticks:{color:TC,font:{size:10},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}},
+        y2:{position:'right',grid:{drawOnChartArea:false},ticks:{color:TC,font:{size:9},stepSize:1,callback:v=>v===Math.round(v)?v+'M':''},beginAtZero:true,title:{display:false}}
+      }
+    }
+  });
+  document.getElementById('l-vertical').innerHTML=`<span class="cleg-item"><span class="cleg-dot" style="background:${CPAL[0]}"></span>Fees (left axis)</span><span class="cleg-item"><span class="cleg-dot" style="background:${CPAL[0]}55"></span>Mandate count (right axis)</span>`;
+
+  // New vs repeat donut
+  killChart('c-newold');
+  const newFee=mandates.filter(m=>m.newOld.includes('new')).reduce((s,m)=>s+m.fee,0);
+  const newCt=mandates.filter(m=>m.newOld.includes('new')).length;
+  CH['c-newold']=new Chart(document.getElementById('c-newold'),{
+    type:'doughnut',data:{labels:[`New (${newCt})`,`Repeat (${mandates.length-newCt})`],datasets:[{data:[newFee,totalFee-newFee],backgroundColor:[CPAL[3],CPAL[0]+'55'],borderWidth:0,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+fmtL(ctx.raw)+'L ('+Math.round(ctx.raw/totalFee*100)+'%)'}}}}
+  });
+  document.getElementById('l-newold').innerHTML=`<span class="cleg-item"><span class="cleg-dot" style="background:${CPAL[3]}"></span>New ${Math.round(newFee/totalFee*100)}%</span><span class="cleg-item"><span class="cleg-dot" style="background:${CPAL[0]}55"></span>Repeat ${Math.round((totalFee-newFee)/totalFee*100)}%</span>`;
+
+  // COMBINED: BD origination — fees (bar) + mandate count (text label via plugin)
+  const cMap={};
+  mandates.forEach(m=>m.bdNames.forEach(nm=>{
+    if(!cMap[nm])cMap[nm]={fee:0,count:0};
+    cMap[nm].fee+=m.fee;cMap[nm].count++;
+  }));
+  const cS=Object.entries(cMap).sort((a,b)=>b[1].fee-a[1].fee);
+  const cwrap=document.getElementById('c-con-wrap');
+  cwrap.style.height=Math.max(220,cS.length*52+70)+'px';
+  killChart('c-consultant');
+  CH['c-consultant']=new Chart(document.getElementById('c-consultant'),{
+    type:'bar',
+    data:{labels:cS.map(([k])=>k),datasets:[{label:'Fees (₹L)',data:cS.map(([,v])=>parseFloat(fmtL(v.fee))),backgroundColor:cS.map((_,i)=>CPAL[i%CPAL.length]),borderWidth:0,borderRadius:4}]},
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>{const nm=cS[ctx.dataIndex][0];return[' ₹'+ctx.raw+'L',` ${cMap[nm].count} mandate${cMap[nm].count!==1?'s':''}`];}}},
+        mandateLabel:{counts:cS.map(([,v])=>v.count)}
+      },
+      scales:{
+        x:{grid:{color:GC},ticks:{color:TC,font:{size:10},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}},
+        y:{grid:{display:false},ticks:{color:'#374151',font:{size:12,family:'IBM Plex Sans'}}}
+      }
+    }
+  });
+
+  // Invoice tranche pool
+  killChart('c-invoice');
+  const iV=['retainer','shortlisting','offer','joining','perf3','perf6'].map(k=>parseFloat(fmtL(mandates.reduce((s,m)=>s+m[k],0))));
+  CH['c-invoice']=new Chart(document.getElementById('c-invoice'),{
+    type:'bar',data:{labels:['Retainer','Shortlisting','Offer','Joining','Perf 3M','Perf 6M'],datasets:[{label:'₹L',data:iV,backgroundColor:[CPAL[0],CPAL[0]+'bb',CPAL[1],CPAL[3],CPAL[2],CPAL[2]+'bb'],borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+'L'}}},scales:{x:{grid:{display:false},ticks:{color:TC,font:{size:10},maxRotation:25}},y:{grid:{color:GC},ticks:{color:TC,font:{size:10},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}}}}
+  });
+}
+
+// ── CONSULTANT SCORECARD TABLE ────────────────
+function renderConsultantTable(mandates,totalFee){
+  const cMap=buildCMap(mandates);
+  const cS=Object.entries(cMap).sort((a,b)=>b[1].fee-a[1].fee);
+  const rows=cS.map(([nm,d],i)=>{
+    const avgPct=d.pcts.length?d.pcts.reduce((s,p)=>s+p,0)/d.pcts.length:0;
+    const avgFee=d.fee/d.mds.length;
+    const share=(d.fee/totalFee*100);
+    const barW=Math.max(3,share).toFixed(0);
+    const cMs=mandates.filter(m=>m.bdNames.includes(nm));
+    const belowFloor=cMs.filter(m=>m.fee<TARGET_FEE&&!isBoardRole(m));
+    const boardBelow=cMs.filter(m=>m.fee<TARGET_FEE&&isBoardRole(m));
+    const belowCtc=d.ctcs.filter(c=>c>0&&c<TARGET_CTC);
+    const pills=[];
+    if(avgPct>=TARGET_PCT)pills.push({t:'good',l:`${avgPct.toFixed(0)}% avg rate`});
+    if(avgFee>=MEANINGFUL)pills.push({t:'good',l:`${inr(avgFee)} avg fee`});
+    if(d.solo===d.mds.length&&d.mds.length>0)pills.push({t:'good',l:'solo origination'});
+    if(belowCtc.length>0)pills.push({t:'bad',l:`${belowCtc.length} below CTC`});
+    if(belowFloor.length>0)pills.push({t:'bad',l:`${belowFloor.length} below ₹25L`});
+    if(boardBelow.length>0)pills.push({t:'neutral',l:`${boardBelow.length} board/ID exempt`});
+    if(avgPct>0&&avgPct<TARGET_PCT&&avgFee<MEANINGFUL)pills.push({t:'warn',l:`${avgPct.toFixed(0)}% avg — below target`});
+    if(avgFee>=TARGET_FEE&&avgFee<MEANINGFUL&&!pills.find(p=>p.t==='warn'))pills.push({t:'warn',l:'avg fee below ₹40L'});
+    if(d.solo===0)pills.push({t:'info',l:'co-BD only'});
+    if(d.mds.length===1)pills.push({t:'neutral',l:'single mandate'});
+    if(pills.length===0)pills.push({t:'good',l:'all targets met'});
+    return`<tr><td><div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:${CPAL[i%CPAL.length]};flex-shrink:0;display:inline-block"></span><strong>${nm}</strong></div><div style="width:${barW}%;height:3px;background:${CPAL[i%CPAL.length]};border-radius:2px;margin-top:5px;margin-left:16px;opacity:.6"></div></td><td class="mono">${d.mds.length}</td><td class="mono" style="font-weight:500;color:var(--ink)">${inr(d.fee)}</td><td class="mono">${share.toFixed(0)}%</td><td class="mono">${inr(avgFee)}</td><td class="mono">${avgPct?avgPct.toFixed(1)+'%':'—'}</td><td>${d.solo}</td><td>${d.co}</td><td style="color:var(--ink-3);font-size:11px">${[...d.verts].join(', ')}</td><td style="max-width:260px">${pills.map(p=>`<span class="pill pill-${p.t}">${p.l}</span>`).join('')}</td></tr>`;
+  });
+  document.getElementById('consultant-table').innerHTML=`<table><thead><tr><th>Consultant</th><th>Mandates</th><th>Total fees</th><th>Share</th><th>Avg fee</th><th>Avg %</th><th>Solo</th><th>Co-BD</th><th>Verticals</th><th>Flags</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+</script>
+<script>
+// ── TAB SWITCHING ─────────────────────────────
+function switchTab(name){
+  ['overview','consultants','compare'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+    const btn=document.getElementById('tbtn-'+t);if(btn)btn.classList.toggle('active',t===name);
+  });
+  if(name==='consultants'&&G.mandates.length)renderConSelector();
+  if(name==='compare')setupCompareTab();
+}
+
+// ── CONSULTANT MODULE ─────────────────────────
+function renderConSelector(){
+  const totalFee=G.mandates.reduce((s,m)=>s+m.fee,0);
+  const cMap=buildCMap(G.mandates);
+  const cS=Object.entries(cMap).sort((a,b)=>b[1].fee-a[1].fee);
+  document.getElementById('con-selector').innerHTML=cS.map(([nm,d],i)=>{
+    const share=(d.fee/totalFee*100).toFixed(0);
+    const safe=nm.replace(/[\s\/]/g,'_');
+    return`<div class="con-card-sel" onclick="showConDrill('${nm}')" id="ccard-${safe}"><div style="display:flex;align-items:center;gap:7px;margin-bottom:.3rem"><span style="width:7px;height:7px;border-radius:50%;background:${CPAL[i%CPAL.length]};flex-shrink:0;display:inline-block"></span><div class="con-card-name">${nm}</div></div><div class="con-card-fee">${inr(d.fee)}</div><div class="con-card-meta">${d.mds.length} mandate${d.mds.length!==1?'s':''} · ${share}% share</div></div>`;
+  }).join('');
+}
+
+function showConDrill(nm){
+  document.querySelectorAll('.con-card-sel').forEach(c=>c.classList.remove('active'));
+  const safe=nm.replace(/[\s\/]/g,'_');
+  const card=document.getElementById('ccard-'+safe);if(card)card.classList.add('active');
+  document.getElementById('con-empty').style.display='none';
+  const totalFee=G.mandates.reduce((s,m)=>s+m.fee,0);
+  const cMs=G.mandates.filter(m=>m.bdNames.includes(nm));
+  const cFee=cMs.reduce((s,m)=>s+m.fee,0);
+  const pctMs=cMs.filter(m=>m.feeType==='percentage'&&m.pct>0);
+  const avgPct=pctMs.length?pctMs.reduce((s,m)=>s+m.pct,0)/pctMs.length:0;
+  const avgFee=cFee/cMs.length;
+  const share=(cFee/totalFee*100);
+  const newCount=cMs.filter(m=>m.newOld.includes('new')).length;
+  const kpiHtml=[
+    {l:'Mandates',v:cMs.length,s:`Solo: ${cMs.filter(m=>m.bdNames.length===1).length} · Co-BD: ${cMs.filter(m=>m.bdNames.length>1).length}`},
+    {l:'Total fees',v:inr(cFee),s:`${share.toFixed(0)}% of firm pipeline`},
+    {l:'Avg fee',v:inr(avgFee),s:`Min ${inr(Math.min(...cMs.map(m=>m.fee)))} · Max ${inr(Math.max(...cMs.map(m=>m.fee)))}`},
+    {l:'Avg fee %',v:avgPct?avgPct.toFixed(1)+'%':'—',s:'Target: 25%'},
+    {l:'New clients',v:newCount,s:`${cMs.length-newCount} repeat client${cMs.length-newCount!==1?'s':''}`},
+  ].map(c=>`<div class="mc"><div class="mc-label">${c.l}</div><div class="mc-value">${c.v}</div><div class="mc-sub">${c.s}</div></div>`).join('');
+  const{positives,watchouts}=buildConBrief(nm,cMs,totalFee);
+  const briefHtml=`<div class="brief-panel"><div class="brief-col pos"><div class="brief-hdr"><span class="brief-badge pos">Strengths</span></div><ul class="brief-list">${positives.length?positives.map(p=>`<li>${p}</li>`).join(''):'<li>More data points needed for a full assessment.</li>'}</ul></div><div class="brief-col watch"><div class="brief-hdr"><span class="brief-badge watch">Watch out</span></div><ul class="brief-list">${watchouts.length?watchouts.map(w=>`<li>${w}</li>`).join(''):'<li>No concerns noted — all metrics within expected range.</li>'}</ul></div></div>`;
+  const compRows=cMs.map(m=>{
+    const{overall,note}=compliance(m);
+    const badge={green:'<span class="status-on">On target</span>',amber:'<span class="status-rev">Review</span>',red:'<span class="status-flag">Flag</span>'}[overall];
+    return`<tr><td><strong>${m.id}</strong></td><td>${m.client}</td><td style="color:var(--ink-3);font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis">${m.position}</td><td class="mono">${inr(m.ctc)}</td><td class="mono" style="font-weight:500;color:var(--ink)">${inr(m.fee)}</td><td class="mono">${m.pct?m.pct.toFixed(0)+'%':'—'}</td><td>${typeTag(m.feeType)}</td><td>${badge}</td><td style="font-size:11px;color:var(--ink-3);white-space:normal;max-width:160px;font-weight:300">${note}</td></tr>`;
+  }).join('');
+  const drill=document.getElementById('con-drill');
+  drill.innerHTML=`
+    <div class="con-drill-header"><div class="con-drill-name">${nm}</div><div class="con-drill-meta">${cMs.length} mandate${cMs.length!==1?'s':''} · ${G.period}</div></div>
+    <div class="slabel">Performance at a glance</div>
+    <div class="metrics-grid" style="margin-bottom:1.25rem">${kpiHtml}</div>
+    <div class="slabel">Consultant brief</div>
+    ${briefHtml}
+    <div class="slabel" style="margin-top:1.5rem">Portfolio charts</div>
+    <div class="con-charts-row">
+      <div class="chart-card"><div class="chart-title">Fee structure</div><div class="chart-wrap" style="height:150px"><canvas id="con-c-type"></canvas></div><div class="clegend" id="con-l-type"></div></div>
+      <div class="chart-card"><div class="chart-title">Invoice tranche pool</div><div class="chart-wrap" style="height:150px"><canvas id="con-c-inv"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Fees by vertical</div><div class="chart-wrap" style="height:150px"><canvas id="con-c-vert"></canvas></div></div>
+    </div>
+    <div class="slabel">Mandate health check</div>
+    <div class="tcard" style="margin-bottom:2rem"><div class="scroll"><table><thead><tr><th>Mandate</th><th>Client</th><th>Role</th><th>CTC</th><th>Fee</th><th>Fee%</th><th>Type</th><th>Status</th><th>Note</th></tr></thead><tbody>${compRows}</tbody></table></div></div>`;
+  drill.classList.add('visible');
+  renderConDrillCharts(cMs,cFee);
+}
+
+function renderConDrillCharts(cMs,cFee){
+  const GC='rgba(0,0,0,.04)',TC='#9ca3af';
+  killChart('con-c-type');
+  const ftG={};cMs.forEach(m=>{ftG[m.feeType]=(ftG[m.feeType]||0)+m.fee;});
+  const ftK=Object.keys(ftG);
+  const ftC={percentage:CPAL[0],fixed:CPAL[1],success:CPAL[2],other:CPAL[3]};
+  const ftN={percentage:'% Based',fixed:'Fixed fee',success:'Success',other:'Other'};
+  CH['con-c-type']=new Chart(document.getElementById('con-c-type'),{
+    type:'doughnut',data:{labels:ftK.map(k=>ftN[k]||k),datasets:[{data:ftK.map(k=>ftG[k]),backgroundColor:ftK.map(k=>ftC[k]||'#888'),borderWidth:0,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+fmtL(ctx.raw)+'L'}}}}
+  });
+  document.getElementById('con-l-type').innerHTML=ftK.map(k=>`<span class="cleg-item"><span class="cleg-dot" style="background:${ftC[k]||'#888'}"></span>${ftN[k]||k}</span>`).join('');
+  killChart('con-c-inv');
+  const iV=['retainer','shortlisting','offer','joining','perf3','perf6'].map(k=>parseFloat(fmtL(cMs.reduce((s,m)=>s+m[k],0))));
+  CH['con-c-inv']=new Chart(document.getElementById('con-c-inv'),{
+    type:'bar',data:{labels:['R','S','O','J','P3M','P6M'],datasets:[{data:iV,backgroundColor:[CPAL[0],CPAL[0]+'bb',CPAL[1],CPAL[3],CPAL[2],CPAL[2]+'bb'],borderWidth:0,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+'L'}}},scales:{x:{grid:{display:false},ticks:{color:TC,font:{size:10}}},y:{grid:{color:GC},ticks:{color:TC,font:{size:9},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}}}}
+  });
+  killChart('con-c-vert');
+  const vG={};cMs.forEach(m=>{const v=m.v1||'Other';vG[v]=(vG[v]||0)+m.fee;});
+  const vS=Object.entries(vG).sort((a,b)=>b[1]-a[1]);
+  CH['con-c-vert']=new Chart(document.getElementById('con-c-vert'),{
+    type:'bar',data:{labels:vS.map(([k])=>k),datasets:[{data:vS.map(([,v])=>parseFloat(fmtL(v))),backgroundColor:CPAL,borderWidth:0,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+'L'}}},scales:{x:{grid:{display:false},ticks:{color:TC,font:{size:10}}},y:{grid:{color:GC},ticks:{color:TC,font:{size:9},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}}}}
+  });
+}
+
+function buildConBrief(nm,cMs,firmTotal){
+  const positives=[],watchouts=[];
+  const cFee=cMs.reduce((s,m)=>s+m.fee,0);
+  const n=cMs.length;
+  const avgFee=cFee/n;
+  const pctMs=cMs.filter(m=>m.feeType==='percentage'&&m.pct>0);
+  const avgPct=pctMs.length?pctMs.reduce((s,m)=>s+m.pct,0)/pctMs.length:0;
+  const share=cFee/firmTotal*100;
+  const belowCTC=cMs.filter(m=>m.ctc>0&&m.ctc<TARGET_CTC);
+  if(belowCTC.length===0)positives.push(`All ${n} mandate${n!==1?'s':''} clear the ₹1 Cr CTC threshold.`);
+  else watchouts.push(`<strong>${belowCTC.length} mandate(s)</strong> below ₹1 Cr CTC: ${belowCTC.map(m=>m.client).join(', ')}.`);
+  const boardMs=cMs.filter(m=>isBoardRole(m));
+  const belowFloor=cMs.filter(m=>m.fee<TARGET_FEE&&!isBoardRole(m));
+  if(belowFloor.length===0)positives.push(`Fee floor maintained across all search mandates.${boardMs.length?` ${boardMs.length} Board/ID mandate(s) appropriately exempted.`:''}`);
+  else watchouts.push(`<strong>${belowFloor.length} mandate(s)</strong> below the ₹25L floor: ${belowFloor.map(m=>m.client).join(', ')} — may be worth reviewing at renewal.`);
+  if(avgFee>=MEANINGFUL)positives.push(`Average fee of <strong>${inr(avgFee)}</strong> is strong — ${Math.round(avgFee/TARGET_FEE*100-100)}% above the ₹25L minimum.`);
+  else if(avgFee<TARGET_FEE)watchouts.push(`Average fee of <strong>${inr(avgFee)}</strong> is below the ₹25L minimum — an opportunity to strengthen deal quality.`);
+  else watchouts.push(`Average fee of <strong>${inr(avgFee)}</strong> is above the floor but below the ₹40L threshold — scope to push rates higher on future mandates.`);
+  if(avgPct>=TARGET_PCT)positives.push(`Average fee rate of <strong>${avgPct.toFixed(1)}%</strong> meets or exceeds the 25% target.`);
+  else if(avgPct>0&&avgPct<TARGET_PCT&&avgFee<MEANINGFUL)watchouts.push(`Average fee rate of <strong>${avgPct.toFixed(1)}%</strong> is below the 25% target — worth reviewing fee structures on future mandates.`);
+  const newMs=cMs.filter(m=>m.newOld.includes('new'));
+  if(newMs.length>n/2)positives.push(`<strong>${newMs.length} of ${n}</strong> mandate${n!==1?'s':''} from new clients — strong outbound sourcing.`);
+  const cc={};cMs.forEach(m=>{cc[m.client]=(cc[m.client]||0)+1;});
+  const rpt=Object.entries(cc).filter(([,c])=>c>=2);
+  if(rpt.length>0)positives.push(`${rpt.map(([c,n])=>`<strong>${c.split(' ')[0]}</strong> (${n} mandates)`).join(', ')} — strong repeat client relationship.`);
+  if(share>=25)positives.push(`Contributes <strong>${share.toFixed(0)}%</strong> of the firm's total fee pipeline this period.`);
+  const upfront=cMs.reduce((s,m)=>s+m.retainer+m.shortlisting,0);
+  const upPct=cFee>0?upfront/cFee*100:0;
+  if(upPct>=40)positives.push(`<strong>${upPct.toFixed(0)}%</strong> of fees collectible upfront — healthy cash flow position.`);
+  else if(upPct>0)watchouts.push(`<strong>${upPct.toFixed(0)}%</strong> of fees secured upfront — the balance is milestone-dependent.`);
+  return{positives,watchouts};
+}
+</script>
+<script>
+// ── COMPARE MODULE ────────────────────────────
+function setupCompareTab(){
+  const el=document.getElementById('cmp-p1-label');if(el)el.textContent=G.period||'Current period';
+  if(!G.compareMandates){
+    document.getElementById('cmp-p2-load').style.display='block';
+    document.getElementById('cmp-view').style.display='none';
+  }else{
+    document.getElementById('cmp-p2-load').style.display='none';
+    document.getElementById('cmp-view').style.display='block';
+    renderCompareView();
+  }
+}
+
+function renderCompareView(){
+  const m1=G.mandates,p1=G.period,m2=G.compareMandates,p2=G.comparePeriod;
+  const fee1=m1.reduce((s,m)=>s+m.fee,0),fee2=m2.reduce((s,m)=>s+m.fee,0);
+  const n1=m1.length,n2=m2.length;
+  const avg1=fee1/n1,avg2=fee2/n2;
+  const ctc1=m1.reduce((s,m)=>s+m.ctc,0)/n1,ctc2=m2.reduce((s,m)=>s+m.ctc,0)/n2;
+  const pm1=m1.filter(m=>m.feeType==='percentage'&&m.pct>0),pm2=m2.filter(m=>m.feeType==='percentage'&&m.pct>0);
+  const ap1=pm1.length?pm1.reduce((s,m)=>s+m.pct,0)/pm1.length:0;
+  const ap2=pm2.length?pm2.reduce((s,m)=>s+m.pct,0)/pm2.length:0;
+  const new1=m1.filter(m=>m.newOld.includes('new')).reduce((s,m)=>s+m.fee,0)/fee1*100;
+  const new2=m2.filter(m=>m.newOld.includes('new')).reduce((s,m)=>s+m.fee,0)/fee2*100;
+  const upf1=m1.reduce((s,m)=>s+m.retainer+m.shortlisting,0)/fee1*100;
+  const upf2=m2.reduce((s,m)=>s+m.retainer+m.shortlisting,0)/fee2*100;
+
+  const delta=(v1,v2,fmtFn,hib=true)=>{
+    if(!v1||!v2)return`<span class="delta-eq">—</span>`;
+    const pct=(v2-v1)/Math.abs(v1)*100;
+    if(Math.abs(pct)<1)return`<span class="delta-eq">— flat</span>`;
+    const better=hib?v2>v1:v2<v1;
+    const cls=better?'delta-up':'delta-dn';
+    const arrow=v2>v1?'↑':'↓';
+    return`<span class="${cls}">${arrow} ${Math.abs(pct).toFixed(0)}%</span>`;
+  };
+
+  const kpiRows=[
+    {l:'Mandates signed',v1:n1,v2:n2,f:v=>v,hib:true},
+    {l:'Total fees',v1:fee1,v2:fee2,f:inr,hib:true},
+    {l:'Avg fee / mandate',v1:avg1,v2:avg2,f:inr,hib:true},
+    {l:'Avg CTC',v1:ctc1,v2:ctc2,f:inr,hib:true},
+    {l:'Avg fee %',v1:ap1,v2:ap2,f:v=>v.toFixed(1)+'%',hib:true},
+    {l:'New client fee %',v1:new1,v2:new2,f:v=>v.toFixed(0)+'%',hib:true},
+    {l:'Upfront fee coverage',v1:upf1,v2:upf2,f:v=>v.toFixed(0)+'%',hib:true},
+  ].map(r=>`<tr><td style="font-weight:500;color:var(--ink);font-size:12.5px">${r.l}</td><td class="mono">${r.f(r.v1)}</td><td class="mono">${r.f(r.v2)}</td><td>${delta(r.v1,r.v2,r.f,r.hib)}</td></tr>`).join('');
+
+  // Consultant comparison across periods
+  const cm1=buildCMap(m1),cm2=buildCMap(m2);
+  const allCons=[...new Set([...Object.keys(cm1),...Object.keys(cm2)])].sort();
+  const conRows=allCons.map(nm=>{
+    const d1=cm1[nm],d2=cm2[nm];
+    const f1=d1?d1.fee:0,f2=d2?d2.fee:0;
+    const n1c=d1?d1.mds.length:0,n2c=d2?d2.mds.length:0;
+    const feeChg=f1&&f2?((f2-f1)/f1*100):null;
+    const chgHtml=feeChg===null?`<span class="delta-eq">New</span>`:`<span class="${Math.abs(feeChg)<1?'delta-eq':feeChg>0?'delta-up':'delta-dn'}">${feeChg>0?'↑':'↓'} ${Math.abs(feeChg).toFixed(0)}%</span>`;
+    return`<tr><td><strong>${nm}</strong></td><td class="mono">${n1c||'—'}</td><td class="mono" style="color:var(--ink);font-weight:500">${f1?inr(f1):'—'}</td><td class="mono">${n2c||'—'}</td><td class="mono" style="color:var(--ink);font-weight:500">${f2?inr(f2):'—'}</td><td>${chgHtml}</td></tr>`;
+  }).join('');
+
+  // Build brief
+  const{positives,watchouts}=buildCompareBrief(m1,p1,m2,p2,fee1,fee2,n1,n2,avg1,avg2,ap1,ap2);
+  const briefHtml=`<div class="brief-panel"><div class="brief-col pos"><div class="brief-hdr"><span class="brief-badge pos">Improvements</span></div><ul class="brief-list">${positives.length?positives.map(p=>`<li>${p}</li>`).join(''):'<li>Continue monitoring trends as more periods are added.</li>'}</ul></div><div class="brief-col watch"><div class="brief-hdr"><span class="brief-badge watch">Areas to watch</span></div><ul class="brief-list">${watchouts.length?watchouts.map(w=>`<li>${w}</li>`).join(''):'<li>No significant concerns identified in the comparison.</li>'}</ul></div></div>`;
+
+  const view=document.getElementById('cmp-view');
+  view.innerHTML=`
+    <div class="cmp-periods fade-up fade-up-1">
+      <div class="cmp-period-badge"><span class="cmp-period-dot" style="background:${CPAL[0]}"></span><div><div class="cmp-period-label">Period 1</div><div class="cmp-period-name">${p1}</div></div></div>
+      <div class="cmp-period-badge"><span class="cmp-period-dot" style="background:${CPAL[1]}"></span><div><div class="cmp-period-label">Period 2</div><div class="cmp-period-name">${p2}</div></div></div>
+      <button class="cmp-action-btn" onclick="G.compareMandates=null;G.comparePeriod='';setupCompareTab()" style="margin-left:auto;background:transparent;color:var(--ink-3);border:1px solid var(--rule);font-size:11px">× Clear period 2</button>
+    </div>
+    <div class="slabel fade-up fade-up-2">Key metrics comparison</div>
+    <div class="cmp-kpi-table fade-up fade-up-2">
+      <table><thead><tr><th>Metric</th><th>${p1}</th><th>${p2}</th><th>Change</th></tr></thead><tbody>${kpiRows}</tbody></table>
+    </div>
+    <div class="slabel fade-up fade-up-3">Period brief</div>
+    <div class="fade-up fade-up-3">${briefHtml}</div>
+    <div class="slabel fade-up fade-up-4">Fees by consultant across periods</div>
+    <div class="chart-card fade-up fade-up-4" style="margin-bottom:12px">
+      <div class="chart-title">BD origination — ${p1} vs ${p2}</div>
+      <div id="cmp-con-chart-wrap" style="position:relative"><canvas id="cmp-c-con"></canvas></div>
+    </div>
+    <div class="slabel fade-up fade-up-5">Consultant breakdown</div>
+    <div class="tcard fade-up fade-up-5" style="margin-bottom:2rem">
+      <div class="thead-row"><h3>Consultant performance — period over period</h3></div>
+      <div class="scroll"><table><thead><tr><th>Consultant</th><th>${p1} — mandates</th><th>${p1} — fees</th><th>${p2} — mandates</th><th>${p2} — fees</th><th>Fee change</th></tr></thead><tbody>${conRows}</tbody></table></div>
+    </div>`;
+
+  // Render comparison chart
+  setTimeout(()=>renderCompareChart(cm1,cm2,p1,p2,fee1,fee2),50);
+}
+
+function renderCompareChart(cm1,cm2,p1,p2,fee1,fee2){
+  const allCons=[...new Set([...Object.keys(cm1),...Object.keys(cm2)])].sort();
+  const fees1=allCons.map(nm=>cm1[nm]?parseFloat(fmtL(cm1[nm].fee)):0);
+  const fees2=allCons.map(nm=>cm2[nm]?parseFloat(fmtL(cm2[nm].fee)):0);
+  const maxH=Math.max(200,allCons.length*48+60);
+  document.getElementById('cmp-con-chart-wrap').style.height=maxH+'px';
+  killChart('cmp-c-con');
+  const GC='rgba(0,0,0,.04)',TC='#9ca3af';
+  CH['cmp-c-con']=new Chart(document.getElementById('cmp-c-con'),{
+    type:'bar',
+    data:{labels:allCons,datasets:[
+      {label:p1,data:fees1,backgroundColor:CPAL[0]+'cc',borderWidth:0,borderRadius:3},
+      {label:p2,data:fees2,backgroundColor:CPAL[1]+'cc',borderWidth:0,borderRadius:3}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'top',labels:{color:'#374151',font:{size:11,family:'IBM Plex Sans'},boxWidth:10,padding:14}},
+        tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+'L'}}},
+      scales:{
+        x:{grid:{color:GC},ticks:{color:TC,font:{size:10},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}},
+        y:{grid:{display:false},ticks:{color:'#374151',font:{size:11,family:'IBM Plex Sans'}}}
+      }
+    }
+  });
+}
+
+function buildCompareBrief(m1,p1,m2,p2,fee1,fee2,n1,n2,avg1,avg2,ap1,ap2){
+  const positives=[],watchouts=[];
+  const feeChg=(fee2-fee1)/fee1*100;
+  if(feeChg>=10)positives.push(`Total fees grew by <strong>${feeChg.toFixed(0)}%</strong> from ${p1} to ${p2} — strong period-on-period momentum.`);
+  else if(feeChg<0)watchouts.push(`Total fees declined by <strong>${Math.abs(feeChg).toFixed(0)}%</strong> from ${p1} to ${p2} — reviewing pipeline quality and mandate mix would be worthwhile.`);
+  else watchouts.push(`Total fees grew modestly at <strong>${feeChg.toFixed(0)}%</strong> — scope for stronger growth in the next period.`);
+  if(n2>n1)positives.push(`<strong>${n2-n1} more mandate(s)</strong> signed in ${p2} — growing pipeline volume.`);
+  else if(n2<n1)watchouts.push(`<strong>${n1-n2} fewer mandate(s)</strong> in ${p2} — mandate volume has softened compared to the prior period.`);
+  if(avg2>avg1)positives.push(`Average fee per mandate improved by <strong>${inr(avg2-avg1)}</strong> — better deal quality.`);
+  else if(avg2<avg1)watchouts.push(`Average fee per mandate declined by <strong>${inr(avg1-avg2)}</strong> — maintaining focus on premium mandates would be beneficial.`);
+  if(ap1&&ap2){if(ap2>ap1)positives.push(`Average fee rate improved from <strong>${ap1.toFixed(1)}%</strong> to <strong>${ap2.toFixed(1)}%</strong> — positive movement on rate discipline.`);
+  else if(ap2<ap1)watchouts.push(`Average fee rate softened from <strong>${ap1.toFixed(1)}%</strong> to <strong>${ap2.toFixed(1)}%</strong> — keeping an eye on rate trends is advisable.`);}
+  return{positives,watchouts};
+}
+
+// ── CONSULTANT COMPARISON (WITHIN PERIOD) ────
+function populateConCompareDropdowns(){
+  const cMap=buildCMap(G.mandates);
+  const names=Object.keys(cMap).sort();
+  const opts=names.map(n=>`<option value="${n}">${n}</option>`).join('');
+  ['cmp-con-a','cmp-con-b'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const cur=el.value;
+    el.innerHTML=`<option value="">— Select —</option>${opts}`;
+    if(names.includes(cur))el.value=cur;
+  });
+}
+
+function renderConCompare(){
+  const nmA=document.getElementById('cmp-con-a').value;
+  const nmB=document.getElementById('cmp-con-b').value;
+  const hint=document.getElementById('cmp-con-hint');
+  if(!nmA||!nmB){if(hint)hint.textContent='Please select both consultants to compare.';return;}
+  if(nmA===nmB){if(hint)hint.textContent='Please select two different consultants.';return;}
+  if(hint)hint.textContent='';
+  const totalFee=G.mandates.reduce((s,m)=>s+m.fee,0);
+  const cMap=buildCMap(G.mandates);
+  const dA=cMap[nmA],dB=cMap[nmB];
+  const msA=G.mandates.filter(m=>m.bdNames.includes(nmA));
+  const msB=G.mandates.filter(m=>m.bdNames.includes(nmB));
+  const avgFeeA=dA.fee/dA.mds.length,avgFeeB=dB.fee/dB.mds.length;
+  const avgPctA=dA.pcts.length?dA.pcts.reduce((s,p)=>s+p,0)/dA.pcts.length:0;
+  const avgPctB=dB.pcts.length?dB.pcts.reduce((s,p)=>s+p,0)/dB.pcts.length:0;
+  const newA=msA.filter(m=>m.newOld.includes('new')).length;
+  const newB=msB.filter(m=>m.newOld.includes('new')).length;
+  const upfA=dA.fee>0?msA.reduce((s,m)=>s+m.retainer+m.shortlisting,0)/dA.fee*100:0;
+  const upfB=dB.fee>0?msB.reduce((s,m)=>s+m.retainer+m.shortlisting,0)/dB.fee*100:0;
+
+  const metric=(label,vA,vB,fmt,hib=true)=>{
+    const better=hib?vA>=vB:vA<=vB;
+    const aStyle=better?'color:var(--green-mid);font-weight:500':'color:var(--ink-2)';
+    const bStyle=!better?'color:var(--green-mid);font-weight:500':'color:var(--ink-2)';
+    return`<tr><td style="font-weight:500;color:var(--ink)">${label}</td><td class="mono" style="${aStyle}">${fmt(vA)}</td><td class="mono" style="${bStyle}">${fmt(vB)}</td></tr>`;
+  };
+  const rows=[
+    metric('Mandates',dA.mds.length,dB.mds.length,v=>v,true),
+    metric('Total fees',dA.fee,dB.fee,inr,true),
+    metric('Share of pipeline',dA.fee/totalFee*100,dB.fee/totalFee*100,v=>v.toFixed(0)+'%',true),
+    metric('Avg fee / mandate',avgFeeA,avgFeeB,inr,true),
+    metric('Avg fee %',avgPctA,avgPctB,v=>v?v.toFixed(1)+'%':'—',true),
+    metric('New clients',newA,newB,v=>v,true),
+    metric('Solo origination',dA.solo,dB.solo,v=>v,true),
+    metric('Upfront coverage',upfA,upfB,v=>v.toFixed(0)+'%',true),
+  ].join('');
+
+  const result=document.getElementById('con-compare-result');
+  result.innerHTML=`
+    <div class="tcard fade-up fade-up-1" style="margin-bottom:12px">
+      <div class="thead-row"><h3>Head-to-head — ${nmA} vs ${nmB}</h3><span>Green = stronger metric · ${G.period}</span></div>
+      <div class="scroll"><table><thead><tr><th>Metric</th><th>${nmA}</th><th>${nmB}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+    <div class="charts-row fade-up fade-up-2" style="margin-bottom:2rem">
+      <div class="chart-card"><div class="chart-title">Fee comparison</div><div style="position:relative;height:180px"><canvas id="cmp-bar-fee"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Invoice tranches — ${nmA}</div><div style="position:relative;height:180px"><canvas id="cmp-inv-a"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Invoice tranches — ${nmB}</div><div style="position:relative;height:180px"><canvas id="cmp-inv-b"></canvas></div></div>
+    </div>`;
+
+  setTimeout(()=>{
+    const GC='rgba(0,0,0,.04)',TC='#9ca3af';
+    killChart('cmp-bar-fee');killChart('cmp-inv-a');killChart('cmp-inv-b');
+    CH['cmp-bar-fee']=new Chart(document.getElementById('cmp-bar-fee'),{
+      type:'bar',data:{labels:[nmA,nmB],datasets:[{label:'Total Fees',data:[parseFloat(fmtL(dA.fee)),parseFloat(fmtL(dB.fee))],backgroundColor:[CPAL[0],CPAL[1]],borderWidth:0,borderRadius:6},{label:'Avg Fee',data:[parseFloat(fmtL(avgFeeA)),parseFloat(fmtL(avgFeeB))],backgroundColor:[CPAL[0]+'88',CPAL[1]+'88'],borderWidth:0,borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{color:'#374151',font:{size:10},boxWidth:8,padding:10}},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+'L'}}},scales:{x:{grid:{display:false},ticks:{color:TC,font:{size:11}}},y:{grid:{color:GC},ticks:{color:TC,font:{size:9},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}}}}
+    });
+    const invLabels=['R','S','O','J','P3M','P6M'];
+    const invA=['retainer','shortlisting','offer','joining','perf3','perf6'].map(k=>parseFloat(fmtL(msA.reduce((s,m)=>s+m[k],0))));
+    const invB=['retainer','shortlisting','offer','joining','perf3','perf6'].map(k=>parseFloat(fmtL(msB.reduce((s,m)=>s+m[k],0))));
+    [['cmp-inv-a',invA,CPAL[0]],['cmp-inv-b',invB,CPAL[1]]].forEach(([id,data,col])=>{
+      CH[id]=new Chart(document.getElementById(id),{
+        type:'bar',data:{labels:invLabels,datasets:[{data,backgroundColor:[col,col+'bb',CPAL[1],CPAL[3],CPAL[2],CPAL[2]+'bb'],borderWidth:0,borderRadius:3}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+'L'}}},scales:{x:{grid:{display:false},ticks:{color:TC,font:{size:10}}},y:{grid:{color:GC},ticks:{color:TC,font:{size:9},callback:v=>'₹'+v+'L'},beginAtZero:true,border:{dash:[4,4]}}}}
+      });
+    });
+  },50);
+}
+</script>
+<script>
+// ── NAVIGATION ────────────────────────────────
+function showUpload(){document.getElementById('upload-zone').style.display='flex';document.getElementById('dashboard').style.display='none';}
+function loadPreloaded(){document.getElementById('upload-zone').style.display='none';Object.keys(CH).forEach(id=>killChart(id));renderDashboard(APRIL_2026.mandates,APRIL_2026.period);switchTab('overview');}
+
+// Drag & drop
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+// Auto-load
+window.addEventListener('load',()=>renderDashboard(APRIL_2026.mandates,APRIL_2026.period));
+</script>
+</body>
+</html>
